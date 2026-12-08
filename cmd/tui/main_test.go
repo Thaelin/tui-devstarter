@@ -2,6 +2,7 @@ package main
 
 import (
 	"bytes"
+	"errors"
 	"os"
 	"path/filepath"
 	"strings"
@@ -11,6 +12,68 @@ import (
 	"github.com/Thaelin/tui-devstarter/internal/config"
 	"github.com/Thaelin/tui-devstarter/internal/store"
 )
+
+type stoppingPicker struct {
+	called bool
+	err    error
+}
+
+func (p *stoppingPicker) Project(projects []store.Project) (store.Project, error) {
+	p.called = true
+	return projects[0], nil
+}
+func (p *stoppingPicker) Action([]config.Action, string) (string, error) {
+	return "", p.err
+}
+func (*stoppingPicker) Host(string) (string, error) { return "", nil }
+func (*stoppingPicker) Remove(string) (bool, error) { return false, nil }
+
+func TestHelpCommandAndUnknownCommand(t *testing.T) {
+	for _, command := range []string{"help", "unknown"} {
+		t.Run(command, func(t *testing.T) {
+			dir := t.TempDir()
+			t.Setenv("APPDATA", dir)
+			var out, errOut bytes.Buffer
+			if err := run([]string{command}, &out, &errOut); err != nil {
+				t.Fatal(err)
+			}
+			if !strings.Contains(out.String(), "Usage: tui [command] [flags]") ||
+				!strings.Contains(out.String(), "help        Show this help") {
+				t.Fatalf("unexpected help output:\n%s", out.String())
+			}
+			if _, err := os.Stat(filepath.Join(dir, "tui")); !os.IsNotExist(err) {
+				t.Fatalf("help unexpectedly accessed configuration: %v", err)
+			}
+		})
+	}
+}
+
+func TestNoArgumentsLaunchesPicker(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("APPDATA", dir)
+	project := filepath.Join(dir, "workspace", "project")
+	if err := os.MkdirAll(project, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(project, "go.mod"), nil, 0600); err != nil {
+		t.Fatal(err)
+	}
+	configDir := filepath.Join(dir, "tui")
+	if err := os.MkdirAll(configDir, 0700); err != nil {
+		t.Fatal(err)
+	}
+	content := "scan_roots = ['" + filepath.Dir(project) + "']\n"
+	if err := os.WriteFile(filepath.Join(configDir, "config.toml"), []byte(content), 0600); err != nil {
+		t.Fatal(err)
+	}
+
+	stop := errors.New("stop after project selection")
+	picker := &stoppingPicker{err: stop}
+	var out, errOut bytes.Buffer
+	if err := runWithPicker(nil, &out, &errOut, picker); !errors.Is(err, stop) || !picker.called {
+		t.Fatalf("picker called=%v, err=%v", picker.called, err)
+	}
+}
 
 func TestStateFailurePreservesCache(t *testing.T) {
 	dir := t.TempDir()

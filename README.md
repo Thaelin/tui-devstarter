@@ -16,7 +16,7 @@ Windows Terminal (`wt.exe`) and PowerShell 7 (`pwsh.exe`) are required for the `
 
 On first run, `tui` creates `%AppData%\tui\config.toml` and a project cache at `%AppData%\tui\projects.json`. Edit the config with `tui config` (uses `EDITOR`, or Notepad). Set `scan_roots` to your workspace directories. If the default `~\projects` directory is missing on first run, the initial cache is empty and a warning is shown.
 
-Run `tui` to filter and select a project, then choose an action and host. Type a fuzzy project search, use the arrow keys to select, and press Enter. `tui -q` uses the project's overrides or global defaults. For example:
+Run `tui` to filter and select a project, then choose an action and host. Type a fuzzy project search, use the arrow keys to select, and press Enter. Run `tui help` for usage; an unknown command also displays help. `tui -q` uses the project's overrides or global defaults. For example:
 
 ```powershell
 tui -p api -a copilot -q
@@ -25,6 +25,7 @@ tui refresh
 tui prune
 tui actions
 tui config
+tui help
 ```
 
 `-p` selects a unique fuzzy match or prompts when several projects match. An unknown action falls back to the action picker even in quick mode. A failed automatic scan retains the existing cache; `refresh` reports scan failures without replacing it. `prune` removes missing paths from the cache, not from `pinned_projects`.

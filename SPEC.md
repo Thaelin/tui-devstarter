@@ -210,6 +210,7 @@ Commands:
   prune           Remove projects from cache whose paths no longer exist on disk
   actions         List all available actions (built-in shell + configured custom actions)
   config          Print resolved path to config.toml and open in the EDITOR environment variable's editor
+  help            Show help; an unknown command also displays help
 
 Flags:
   -q, --quick     Skip Action/Host prompts; use per-project overrides or global defaults

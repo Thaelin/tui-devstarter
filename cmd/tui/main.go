@@ -28,6 +28,7 @@ Commands:
   prune       Remove missing projects from the cache
   actions     List available actions
   config      Open the configuration in EDITOR (or Notepad)
+  help        Show this help
 
 Flags:
   -q, --quick           Use defaults without action or host prompts
@@ -96,9 +97,17 @@ func runWithPicker(args []string, out, errOut io.Writer, picker picker) error {
 		command = pos[0]
 	}
 	switch command {
-	case "", "add", "refresh", "prune", "actions", "config":
+	case "", "add", "refresh", "prune", "actions", "config", "help":
 	default:
-		return fmt.Errorf("unknown command %q", command)
+		fmt.Fprint(out, usage)
+		return nil
+	}
+	if command == "help" {
+		if len(pos) > 1 {
+			return errors.New("too many arguments")
+		}
+		fmt.Fprint(out, usage)
+		return nil
 	}
 	if command != "" && (quick || actionID != "" || query != "") {
 		return errors.New("launch flags cannot be combined with a command")
