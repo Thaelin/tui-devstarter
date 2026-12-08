@@ -2,6 +2,10 @@
 
 `tui` is a Windows project launcher. It discovers projects, remembers recent use, and opens an action in Windows Terminal or the current console.
 
+## Download
+
+Download `tui-windows-amd64.exe` for Windows x64 or `tui-windows-arm64.exe` for Windows ARM64 from [GitHub Releases](https://github.com/Thaelin/tui-devstarter/releases). Rename the download to `tui.exe` and put it on your PATH to run it as `tui`.
+
 ## Build
 
 Requires Go 1.23 or newer on Windows. Run `.\build.ps1` to build `tui.exe` for Windows amd64, or run `go build -o tui.exe .\cmd\tui` for the current Windows architecture. Put the executable on your PATH.
