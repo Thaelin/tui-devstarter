@@ -1,6 +1,6 @@
-# tui
+# tui-devstarter
 
-`tui` is a Windows project launcher. It discovers projects, remembers recent use, and opens an action in Windows Terminal or the current console.
+`tui-devstarter` is a Windows project launcher. It discovers projects, remembers recent use, and opens an action in Windows Terminal or the current console.
 
 ## Download
 
